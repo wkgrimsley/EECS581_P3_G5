@@ -14,13 +14,14 @@ Creation Date: 2026-11-06
 import { useEffect, useState } from 'react'
 import { loadEnabledModules, saveEnabledModules } from '../modules'
 import type { Preferences, TopicId } from '../types'
+import { fortuneFirst } from '../utils/fortuneFirst'
 
 const STORAGE_KEY = 'morningDose.preferences'
-const TOPIC_IDS: TopicId[] = ['notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday',]
+const TOPIC_IDS: TopicId[] = ['notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday', 'fortune',]
 
 export const defaultPreferences: Preferences = {
-  topicOrder: ['notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday',],
-  enabled: { notes: true, weather: true, calendar: true, news: true, stocks: true, sports: true, wordofday: true, },
+  topicOrder: ['fortune', 'notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday',],
+  enabled: { notes: true, weather: true, calendar: true, news: true, stocks: true, sports: true, wordofday: true, fortune: true, },
   location: 'Lawrence, KS',
   stocks: ['AAPL', 'MSFT', 'NVDA'],
   newsKeywords: ['technology'],
@@ -52,7 +53,7 @@ function loadPreferences(): Preferences {
   for (const id of defaultPreferences.topicOrder) {
     if (!topicOrder.includes(id)) topicOrder.splice(defaultPreferences.topicOrder.indexOf(id), 0, id)
   }
-  return { ...defaultPreferences, ...saved, topicOrder, enabled }
+  return { ...defaultPreferences, ...saved, topicOrder: fortuneFirst(topicOrder), enabled }
 }
 
 function savePreferences(prefs: Preferences) {

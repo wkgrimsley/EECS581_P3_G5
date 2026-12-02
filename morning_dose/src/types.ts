@@ -9,7 +9,7 @@ Author: Jamareon Davis
 Creation Date: 2026-11-06
 */
 
-export type TopicId = 'notes' | 'weather' | 'news' | 'stocks' | 'sports' | 'calendar' | 'wordofday'
+export type TopicId = 'notes' | 'weather' | 'news' | 'stocks' | 'sports' | 'calendar' | 'wordofday' | 'fortune'
 
 export interface HourlyForecast {
   time: string // ISO timestamp
