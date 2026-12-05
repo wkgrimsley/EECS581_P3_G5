@@ -17,12 +17,12 @@ export const API_BASE: string = import.meta.env.VITE_API_BASE ?? ''
 // change a topic to true once its poller is added to POLLER_FILES in backend.py
 export const LIVE_DATA: Record<TopicId, boolean> = {
   news: true, // backend/pollers/news_poller.py
-  stocks: false,
-  weather: false,
-  sports: false,
+  stocks: true, // backend/pollers/stock_poller.py
+  weather: true, // backend/pollers/weather_poller.py
+  sports: true, // backend/pollers/sports_poller.py
   calendar: false,
   notes: false, // saved in the browser for now, see src/api/notes.ts
-  wordofday: true, //backend/pollers/word_puller.py
+  wordofday: true, // backend/pollers/word_poller.py
 }
 
 // put VITE_USE_MOCKS=true in morning_dose/.env.local to use placeholder data

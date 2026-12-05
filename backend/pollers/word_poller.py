@@ -1,12 +1,8 @@
 '''
 This poller will get the Merriam-Webster Word of the Day
 
-Source: https://www.merriam-webster.com/word-of-the-day/calendar
-The first story link on that page is today's word, in the form
-/word-of-the-day/<word>-YYYY-MM-DD, so the word and date are read from that link.
-
-Only the word, its date, and a link back to Merriam-Webster are saved.
-Definitions and examples belong to Merriam-Webster, so the front end links out for those.
+Source: Merriam-Webster's Word of the Day RSS feed.
+The poller selects the link dated today, then optionally adds definitions from a dictionary API.
 This should only be run about once a day.
 
 Architecture:
@@ -20,12 +16,15 @@ Creation Date: 2026-11-20
 import json
 import logging
 import re
-import requests
+import xml.etree.ElementTree as ET
+from datetime import date
 from urllib.parse import quote
+
+import requests
 
 #general site URL and the page that lists the words
 SITE_URL = "https://www.merriam-webster.com"
-CALENDAR_URL = f"{SITE_URL}/word-of-the-day/calendar"
+RSS_URL = f"{SITE_URL}/wotd/feed/rss2"
 #matches e.g. /word-of-the-day/ruthless-2026-11-20 (the first match is today's word)
 WORD_LINK_PATTERN = re.compile(r"/word-of-the-day/([a-z0-9-]+?)-(\d{4}-\d{2}-\d{2})")
 #identify ourselves politely to the site
@@ -54,28 +53,37 @@ def pull_word_of_the_day():
     """Pull today's Merriam-Webster word of the day.
         Returns the word, its date, and a link to its page as a JSON string."""
     session = create_retry_session()
+    today = date.today().isoformat()
 
     try:
-        response = session.get(CALENDAR_URL, headers=HEADERS, timeout=10)
-        response.raise_for_status()  # Raise an error for bad responses
-    except requests.exceptions.RequestException as e:
-        logging.error(f"Error fetching word of the day: {e}")
+        response = session.get(RSS_URL, headers=HEADERS, timeout=10)
+        response.raise_for_status()
+        feed = ET.fromstring(response.content)
+    except (requests.exceptions.RequestException, ET.ParseError) as e:
+        logging.error("Error fetching Word of the Day RSS feed: %s", e)
         return json.dumps({})
 
-    match = WORD_LINK_PATTERN.search(response.text)
+    match = next(
+        (
+            candidate
+            for item in feed.findall(".//item")
+            if (candidate := WORD_LINK_PATTERN.search(item.findtext("link", "")))
+            and candidate.group(2) == today
+        ),
+        None,
+    )
     if match is None:
-        logging.error("Couldn't find the word of the day. Has the page layout changed?")
+        logging.error("No Word of the Day RSS entry found for %s", today)
         return json.dumps({})
 
-    path = match.group(0)  # the whole matched link, e.g. /word-of-the-day/ruthless-2026-11-20
-    slug, date = match.groups()
+    slug, word_date = match.groups()
     word_data = {
-        "word": slug.replace("-", " "),  # "ad-hoc" -> "ad hoc"
-        "date": date,
-        "url": f"{SITE_URL}{path}",
+        "word": slug.replace("-", " "),
+        "date": word_date,
+        "url": f"{SITE_URL}{match.group(0)}",
     }
     word_data.update(lookup_definition(session, word_data["word"]))
-    return json.dumps(word_data)  # Return the word as a JSON string
+    return json.dumps(word_data)
 
 def lookup_definition(session, word):
     """Look up a word in the Free Dictionary API.

@@ -25,7 +25,7 @@ import json
 import argparse
 
 
-API_KEY = os.getenv("WEATHER_API_KEY")
+API_KEY = ""
 
 SEARCH_URL = "https://api.weatherapi.com/v1/search.json"
 CURRENT_URL = "https://api.weatherapi.com/v1/current.json"

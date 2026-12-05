@@ -1,45 +1,24 @@
-'''
-This poller will get all sports information relevant to the user's requests
+"""Fetch NBA and NFL game schedules and scores from API-Sports."""
 
-https://api-sports.io/ will be used to poll the data
-
-IF YOU WANT ACCESS FOR TESTING -> SEND j243v784@ku.edu email asking for access to API KEY
-
-Architecture:
-Retrieves sports data from api-sports using an API key and location provided through command-line arguments
-Data is parsed and organized into a JSON payload for the backend
-Backend then sends the processed data to the frontend for display to the user
-
-To run, navigate to this working directory and run:
-python -m pip install --user pipenv
-python -m pipenv install
-python -m pipenv shell
-python sports_poller.py
-'''
-
-# Dictionary mapping sports to their APIs
 sports = {
-    "football": "https://v3.football.api-sports.io",
-    "baseball" : "https://v1.baseball.api-sports.io",
-    "basketball" : "https://v1.basketball.api-sports.io",
-    #"f1" : "https://v1.f1.api-sports.io",
-    "hockey" : "https://v1.hockey.api-sports.io",
-    #"mma" : "https://v1.mma.api-sports.io",
-    "nba" : "https://v2.nba.api-sports.io",
-    "nfl" : "https://v1.american-football.api-sports.io",
-    "rugby" : "https://v1.rugby.api-sports.io",
-    "volleyball" : "https://v1.volleyball.api-sports.io",
+    "nba": "https://v2.nba.api-sports.io",
+    "nfl": "https://v1.american-football.api-sports.io",
 }
 
-import os
 import requests
 import json
 import argparse
+import sys
+from datetime import date as datetime_date
 
-API_KEY = os.getenv("SPORTS_API_KEY")
+API_KEY = ""
 
 def make_request(endpoint, params):
     '''Send an HTTP GET request to an external API, check for the response status, and return the response as a Python dictionary.'''
+    if not API_KEY:
+        print("SPORTS_API_KEY is not set.", file=sys.stderr)
+        return None
+
     try:
         response = requests.get(endpoint,
                                 headers={"x-apisports-key": API_KEY},
@@ -50,131 +29,173 @@ def make_request(endpoint, params):
 
         data = response.json()
         if data.get("errors"):
-            print(f"API error: {data['errors']}")
+            print(f"API error: {data['errors']}", file=sys.stderr)
             return None
         
         return data
     
     except requests.exceptions.HTTPError as e:
         if e.response.status_code == 400:
-            print("Invalid input entered.")
+            print("Invalid input entered.", file=sys.stderr)
         elif e.response.status_code == 401:
-            print("Invalid API key.")
+            print("Invalid API key.", file=sys.stderr)
         else:
-            print(f"API error: {e.response.status_code}")
+            print(f"API error: {e.response.status_code}", file=sys.stderr)
         return None
     
     except requests.exceptions.RequestException as e:
-        print(f"Request error: {e}")
+        print(f"Request error: {e}", file=sys.stderr)
         return None
 
-def get_leagues(sport):
-    ''' Get the list of all available leagues for a sport.'''
-    endpoint = f"{sports[sport]}/leagues"
-    params = None
-    
-    if sport in ["football", "nfl"]: # Sports that support the "current" parameter
-        params = {
-            "current" : "true"
-        }
+def get_nfl_league_id():
+    data = make_request(
+        f"{sports['nfl']}/leagues",
+        {"current": "true"},
+    )
+    if not data:
+        raise RuntimeError("Unable to list NFL leagues")
 
-    return make_request(endpoint, params)
+    for item in data.get("response", []):
+        nested_league = item.get("league")
+        league = nested_league if isinstance(nested_league, dict) else item
+        name = str(
+            league.get("name")
+            or item.get("name")
+            or league.get("shortName")
+            or item.get("shortName")
+            or ""
+        ).casefold()
+        if any(alias in name for alias in ("nfl", "national football league", "american football")):
+            league_id = league.get("id")
+            if league_id is None:
+                league_id = item.get("id")
+            if league_id is not None:
+                return league_id
 
-def get_teams(sport, league_id):
-    ''' Get the list of all available teams for a sport.'''
-    endpoint = f"{sports[sport]}/teams"
+    raise RuntimeError("Could not find the NFL league")
 
-    if sport == "nba": 
-        league_id = "standard"
 
-    params = {
-        "league" : league_id
+def get_games(sport, league_id, game_date, season):
+    return make_request(
+        f"{sports[sport]}/games",
+        {"league": league_id, "date": game_date, "season": season},
+    )
+
+
+FRONTEND_LEAGUES = {
+    "NFL": "nfl",
+    "NBA": "nba",
+}
+
+FINAL_STATUSES = {"FT", "AET", "PEN", "FINAL", "FINISHED", "ENDED"}
+SCHEDULED_STATUSES = {"NS", "TBD", "SCHEDULED", "NOT STARTED"}
+
+
+def get_league_id(sport):
+    return "standard" if sport == "nba" else get_nfl_league_id()
+
+
+def _number(value):
+    if isinstance(value, dict):
+        value = value.get("total", value.get("current"))
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _normalize_game(item, selected_league):
+    game = item.get("fixture") or item.get("game") or {}
+    teams = item.get("teams") or {}
+    home = teams.get("home") or {}
+    away = teams.get("away") or {}
+    scores = item.get("scores") or item.get("goals") or {}
+    status_data = game.get("status") or item.get("status") or {}
+    status_code = str(
+        status_data.get("short", status_data.get("long", ""))
+        if isinstance(status_data, dict)
+        else status_data
+    ).upper()
+
+    if status_code in FINAL_STATUSES or status_code.startswith("FT"):
+        status = "final"
+    elif status_code in SCHEDULED_STATUSES or not status_code:
+        status = "scheduled"
+    else:
+        status = "live"
+
+    start_time = game.get("date") or item.get("date") or item.get("timestamp") or ""
+    home_name = str(home.get("name") or home.get("nickname") or "Home")
+    away_name = str(away.get("name") or away.get("nickname") or "Away")
+    normalized = {
+        "id": str(game.get("id") or item.get("id") or f"{start_time}-{away_name}-{home_name}"),
+        "league": selected_league,
+        "home": home_name,
+        "away": away_name,
+        "status": status,
+        "startTime": str(start_time),
     }
+    for side in ("home", "away"):
+        score = _number(scores.get(side))
+        if score is not None:
+            normalized[f"{side}Score"] = score
+    return normalized
 
-    return make_request(endpoint, params)
 
-def get_games(sport, league_id, team_id, date):
-    ''' Get games for a specified league and team at a specified date.'''
-    endpoint = f"{sports[sport]}/fixtures" if sport == "football" else f"{sports[sport]}/games"
+def get_frontend_games(leagues, game_date):
+    games = []
+    for selected_league in leagues:
+        league_key = selected_league.upper()
+        league_config = FRONTEND_LEAGUES.get(league_key)
+        if league_config is None:
+            raise RuntimeError(f"Unsupported sports league: {selected_league}")
 
-    params = {
-        "league" : league_id,
-        "team": team_id,
-        "date" : date
-        }
+        sport = league_config
+        league_id = get_league_id(sport)
+        result = None
+        for season_year in range(2024, 2021, -1):
+            candidate = get_games(sport, league_id, game_date, str(season_year))
+            if candidate and candidate.get("response"):
+                result = candidate
+                break
+            if candidate is not None:
+                result = candidate
+        if result is None:
+            raise RuntimeError(
+                f"Unable to retrieve {league_key} games for seasons 2022-2024"
+            )
 
-    return make_request(endpoint, params)
+        games.extend(
+            _normalize_game(item, league_key)
+            for item in result.get("response", [])
+        )
 
-def get_standings(sport, league_id, team_id, season):
-    endpoint = f"{sports[sport]}/standings"
+    return {"games": games}
 
-    if sport == "nba":
-        league_id = "standard"
-
-    params = {
-        "league" : league_id,
-        "team" : team_id,
-        "season" : season
-    }
-
-    return make_request(endpoint, params)
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(description="Get sports information")
-
-    parser.add_argument("--sport",
-                        type=str,
-                        choices=sports.keys(),
-                        required=True,
-                        help="Sport to retrieve information for"
-                        )
-
-    subparsers = parser.add_subparsers(dest="action", required=True)
-
-    # Leagues
-    subparsers.add_parser("leagues", help="Get available leagues")
-
-    # Teams
-    teams_parser = subparsers.add_parser("teams", help="Get teams in a league")
-    teams_parser.add_argument("--league", type=str)
-
-    # Games
-    games_parser = subparsers.add_parser("games", help="Get games for a team and date")
-    games_parser.add_argument("--league", type=str)
-    games_parser.add_argument("--team", type=int, required=True)
-    games_parser.add_argument("--date", type=str, required=True)
-
-    # Standings
-    standings_parser = subparsers.add_parser("standings", help="Get team standings")
-    standings_parser.add_argument("--league", type=str)
-    standings_parser.add_argument("--team", type=int, required=True)
-    standings_parser.add_argument("--season", type=str, required=True)
-
-    args = parser.parse_args()
-
-    if args.action != "leagues" and args.sport != "nba" and not args.league:
-        parser.error("--league is required for this sport")
-
-    return args
+    parser = argparse.ArgumentParser(description="Fetch NBA and NFL games")
+    parser.add_argument(
+        "--frontend-league",
+        action="append",
+        choices=FRONTEND_LEAGUES,
+        required=True,
+    )
+    parser.add_argument(
+        "--frontend-date",
+        default=datetime_date.today().isoformat(),
+    )
+    return parser.parse_args()
 
 def main():
     args = parse_arguments()
 
-    league_id = "standard" if args.sport == "nba" else getattr(args, "league", None)
-
-    if args.action == "leagues":
-        output = get_leagues(args.sport)
-
-    elif args.action == "teams":
-        output = get_teams(args.sport, league_id)
-
-    elif args.action == "games":
-        output = get_games(args.sport, league_id, args.team, args.date)
-
-    elif args.action == "standings":
-        output = get_standings(args.sport, league_id, args.team, args.season)
-
-    print(json.dumps(output, indent=4))
+    try:
+        output = get_frontend_games(args.frontend_league, args.frontend_date)
+    except (RuntimeError, ValueError) as error:
+        print(f"Sports poller failed: {error}", file=sys.stderr)
+        raise SystemExit(1) from error
+    print(json.dumps(output))
 
 if __name__ == "__main__":
     main()

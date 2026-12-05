@@ -2,9 +2,7 @@
 Weather data for the Weather story card.
 
 TO GO LIVE:
-  1. Register the poller in backend.py:  POLLER_FILES["weather"] = "weather_poller.py"
-     and forward "locations" to it in run_poller() (e.g. --location "Lawrence, KS").
-     (backend_info.md already uses {"poller":"weather","locations":[...]} as its example.)
+  1. Register the poller in backend.py and pass the selected location as --city.
   2. Set weather: true in src/api/config.ts.
   3. If the poller's JSON differs from WeatherPollerResponse below, edit toWeather().
 
@@ -18,27 +16,39 @@ import { pollBackend } from './client'
 import { isLive } from './config'
 import { mockWeather } from './mockData'
 
-// Expected poller output (one entry per requested location).
+// WeatherAPI's response pieces are kept separate by weather_poller.py.
 interface WeatherPollerResponse {
-  locations: {
-    location: string
-    tempF: number
-    condition: string
-    highF: number
-    lowF: number
-    hourly?: { time: string; tempF: number; condition: string }[]
-  }[]
+  current?: {
+    location?: { name?: string; region?: string }
+    current?: { temp_f: number; condition: { text: string } }
+  }
+  daily_summary?: { maxtemp_f: number; mintemp_f: number }
+  hourly?: { time: string; temp_f: number; condition: { text: string } }[]
 }
 
-function toWeather(raw: WeatherPollerResponse): WeatherSnapshot {
-  const w = raw.locations?.[0]
-  if (!w) throw new Error('Weather poller returned no locations')
-  return { ...w, hourly: w.hourly ?? [] }
+function toWeather(raw: WeatherPollerResponse, requestedLocation: string): WeatherSnapshot {
+  const current = raw.current?.current
+  const daily = raw.daily_summary
+  if (!current || !daily) throw new Error('Weather poller returned incomplete weather data')
+
+  const location = raw.current?.location
+  return {
+    location: [location?.name, location?.region].filter(Boolean).join(', ') || requestedLocation,
+    tempF: current.temp_f,
+    condition: current.condition.text,
+    highF: daily.maxtemp_f,
+    lowF: daily.mintemp_f,
+    hourly: (raw.hourly ?? []).map((hour) => ({
+      time: hour.time.replace(' ', 'T'),
+      tempF: hour.temp_f,
+      condition: hour.condition.text,
+    })),
+  }
 }
 
 export async function fetchWeather(prefs: Preferences): Promise<WeatherSnapshot> {
   if (!isLive('weather')) return mockWeather(prefs.location)
 
   const raw = await pollBackend<WeatherPollerResponse>('weather', { locations: [prefs.location] })
-  return toWeather(raw)
+  return toWeather(raw, prefs.location)
 }

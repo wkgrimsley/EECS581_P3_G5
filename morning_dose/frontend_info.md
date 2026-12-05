@@ -58,9 +58,9 @@ src/
     config.ts                LIVE_DATA switches + backend URL   <- flip a topic live here
     client.ts                postJSON() / pollBackend() helpers
     news.ts                  Live: POST /api/news -> news_poller.py
-    stocks.ts                Mock until stocks poller is registered
-    weather.ts               Mock until weather poller is registered
-    sports.ts                Mock until sports poller is registered
+    stocks.ts                 Live: POST /api/poll -> stock_poller.py
+    weather.ts                Live: POST /api/poll -> weather_poller.py
+    sports.ts                 Live: POST /api/poll -> sports_poller.py
     calendar.ts              Mock until a calendar poller is written
     notes.ts                 Notes + daily reminders, saved in the browser (swap for accounts later)
     mockData.ts              Placeholder data
@@ -97,8 +97,15 @@ Each `src/api/<topic>.ts` file has a **TO GO LIVE** checklist at the top. In sho
 | Weather | `POST /api/poll` `{"poller": "weather", "locations": ["Lawrence, KS"]}` | `{"locations": [{"location", "tempF", "condition", "highF", "lowF", "hourly": [{"time", "tempF", "condition"}]}]}` |
 | Sports  | `POST /api/poll` `{"poller": "sports", "leagues": ["NFL"]}`    | `{"games": [{"id", "league", "home", "away", "homeScore", "awayScore", "status", "startTime"}]}` |
 | Calendar | `POST /api/poll` `{"poller": "calendar", "date": "2026-11-07"}` | `{"events": [{"id", "title", "start", "end", "allDay", "location"}]}` |
+| Word of the Day | `POST /api/poll` `{"poller": "wordofday"}` | `{"word_of_the_day": {"word", "date", "url"}}` |
 
 Sports `status` is `"scheduled"`, `"live"`, or `"final"`. Times are ISO strings (e.g. `2026-11-07T18:00:00Z`).
+
+Provider API keys are read by the backend pollers from `NEWS_API_KEY`,
+`WEATHER_API_KEY`, `SPORTS_API_KEY`, and `STOCK_API_KEY`. Set them in the
+environment used to start Flask, not in frontend `.env.local`. Word of the Day
+does not require a key. The topics' `LIVE_DATA` switches are enabled in
+`src/api/config.ts`; use `VITE_USE_MOCKS=true` to force placeholder data.
 
 ## Adding a new topic
 

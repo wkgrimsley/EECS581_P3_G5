@@ -15,8 +15,25 @@ The project normally uses this mapping:
 ```python
 POLLER_FILES = {
     "news": "news_poller.py",
+    "weather": "weather_poller.py",
+    "sports": "sports_poller.py",
+    "stocks": "stock_poller.py",
+    "wordofday": "word_poller.py",
 }
 ```
+
+The backend passes frontend preferences to each poller's command-line interface.
+Set provider API keys in the environment where Flask is started:
+
+```text
+NEWS_API_KEY
+WEATHER_API_KEY
+SPORTS_API_KEY
+STOCK_API_KEY
+```
+
+Word of the Day does not require an API key. Keep provider keys on the backend;
+do not put them in the frontend's `VITE_` environment variables.
 
 ## Start the backend
 
@@ -77,6 +94,16 @@ $result = Invoke-RestMethod `
   -Body '{"poller":"news","keywords":["technology"],"sources":["bbc-news"]}'
 
 $result | ConvertTo-Json -Depth 10
+```
+
+Other live topics use the same endpoint. For example:
+
+```powershell
+Invoke-RestMethod `
+  -Method Post `
+  -Uri http://127.0.0.1:5000/api/poll `
+  -ContentType "application/json" `
+  -Body '{"poller":"weather","locations":["Lawrence, KS"]}'
 ```
 
 ## Inspecting results

@@ -2,7 +2,7 @@
 Word of the Day data for the Word of the Day story card.
 
 TO GO LIVE:
-  1. Register the poller in backend.py:  POLLER_FILES["wordofday"] = "wotd_puller.py"
+  1. Register the poller in backend.py:  POLLER_FILES["wordofday"] = "word_poller.py"
   2. Set wordofday: true in src/api/config.ts.
   3. If the poller's JSON differs from WordOfDayPollerResponse below, edit toWordOfDay().
 

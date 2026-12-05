@@ -22,11 +22,11 @@ import requests
 import json
 import argparse
 
-API_KEY = os.getenv("STOCK_API_KEY")
+API_KEY = ""
 
 SEARCH_URL = "https://finnhub.io/api/v1/search"
 QUOTE_URL = "https://finnhub.io/api/v1/quote"
-COMPANY_PROFILE_URL = "https://finnhub.io/api/v1/profile2"
+COMPANY_PROFILE_URL = "https://finnhub.io/api/v1/stock/profile2"
 
 def search_stocks(query):
     ''' Search for best-matching stock symbols by query. Can input anything from symbol, security's name to ISIN and Cusip.'''
@@ -46,10 +46,10 @@ def pull_quote(symbol):
 
     params = {
         "token" : API_KEY,
-        "q" : symbol
+        "symbol" : symbol
     }
 
-    response = requests.get(SEARCH_URL, params=params, timeout=10)
+    response = requests.get(QUOTE_URL, params=params, timeout=10)
     response.raise_for_status()
         
     data = response.json()
@@ -60,10 +60,10 @@ def pull_company_profile(symbol):
 
     params = {
         "token" : API_KEY,
-        "q" : symbol
+        "symbol" : symbol
     }
 
-    response = requests.get(SEARCH_URL, params=params, timeout=10)
+    response = requests.get(COMPANY_PROFILE_URL, params=params, timeout=10)
     response.raise_for_status()
         
     data = response.json()
@@ -79,6 +79,8 @@ def parse_arguments():
                                 )
     
     parser.add_argument("--symbol",
+                        action="append",
+                        default=[],
                         type=str,
                         required=False,
                         help="Stock symbol"
@@ -94,8 +96,20 @@ def main():
         output["search"] = search_stocks(args.query)
 
     if args.symbol:
-        output["quote"] = pull_quote(args.symbol)
-        output["company_profile"] = pull_quote(args.symbol)
+        output["quotes"] = []
+        for symbol in args.symbol:
+            quote = pull_quote(symbol)
+            profile = pull_company_profile(symbol)
+            price = quote.get("c")
+            if not isinstance(price, (int, float)):
+                raise ValueError(f"Finnhub returned no quote for {symbol}")
+            output["quotes"].append({
+                "symbol": symbol,
+                "name": profile.get("name") or symbol,
+                "price": price,
+                "change": quote.get("d") or 0,
+                "changePct": quote.get("dp") or 0,
+            })
 
     print(json.dumps(output, indent=4))
 

@@ -2,8 +2,7 @@
 Stock data for the Stocks story card.
 
 TO GO LIVE:
-  1. Register the poller in backend.py:  POLLER_FILES["stocks"] = "stocks_poller.py"
-     and forward "symbols" to it in run_poller() (e.g. --symbol AAPL --symbol MSFT).
+  1. Register the poller in backend.py and forward each selected symbol as --symbol.
   2. Set stocks: true in src/api/config.ts.
   3. If the poller's JSON differs from StocksPollerResponse below, edit toStockQuotes().
 

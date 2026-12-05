@@ -2,10 +2,9 @@
 Sports data for the Sports story card.
 
 TO GO LIVE:
-  1. Register the poller in backend.py:  POLLER_FILES["sports"] = "sports_poller.py"
-     and forward "leagues" to it in run_poller() (e.g. --league NFL --league NBA).
+  1. Register the poller in backend.py and pass frontend leagues to its CLI.
   2. Set sports: true in src/api/config.ts.
-  3. If the poller's JSON differs from SportsPollerResponse below, edit toGames().
+  3. Adapt the poller's response to SportsGame below.
 
 Request sent:  POST /api/poll  {"poller": "sports", "leagues": ["NFL", "NBA"]}
 
@@ -28,8 +27,9 @@ function toGames(raw: SportsPollerResponse): SportsGame[] {
 
 export async function fetchSports(prefs: Preferences): Promise<SportsGame[]> {
   const leagues = prefs.leagues
+  if (leagues.length === 0) return []
   if (!isLive('sports')) {
-    return mockSports.filter((g) => leagues.length === 0 || leagues.includes(g.league))
+    return mockSports.filter((g) => leagues.includes(g.league))
   }
 
   const raw = await pollBackend<SportsPollerResponse>('sports', { leagues })

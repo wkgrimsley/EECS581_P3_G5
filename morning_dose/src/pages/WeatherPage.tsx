@@ -2,9 +2,12 @@
 // the card title and description come from modules.ts (see StoryCard.tsx).
 import type { WeatherSnapshot } from '../types'
 
+const DISPLAYED_HOURS = new Set([8, 12, 18])
 const hour = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric' })
 
 export default function WeatherPage({ data }: { data: WeatherSnapshot }) {
+  const hourly = data.hourly.filter((h) => DISPLAYED_HOURS.has(Number(h.time.slice(11, 13))))
+
   return (
     <>
       <p className="weather-location">{data.location}</p>
@@ -13,11 +16,11 @@ export default function WeatherPage({ data }: { data: WeatherSnapshot }) {
       <p className="weather-range num">
         High {Math.round(data.highF)}°, low {Math.round(data.lowF)}°
       </p>
-      {data.hourly.length > 0 && (
+      {hourly.length > 0 && (
         <ul className="hourly">
-          {data.hourly.map((h, i) => (
+          {hourly.map((h) => (
             <li key={h.time}>
-              <span className="muted">{i === 0 ? 'Now' : hour(h.time)}</span>
+              <span className="muted">{hour(h.time)}</span>
               <span className="num">{Math.round(h.tempF)}°</span>
             </li>
           ))}

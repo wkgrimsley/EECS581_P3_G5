@@ -11,8 +11,8 @@ Creation Date: 2026-10-28
 import json
 import subprocess
 import sys
-from pathlib import Path
 from datetime import date
+from pathlib import Path
 
 from flask import Flask, jsonify, request
 #Create a Flask app to handle API requests and run pollers
@@ -22,8 +22,52 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 POLLER_DIRECTORY = Path(__file__).resolve().parent / "pollers"  # pollers live in backend/pollers
 POLLER_FILES = {
     "news": "news_poller.py",
-    "wordofday": "word_poller.py"
+    "weather": "weather_poller.py",
+    "sports": "sports_poller.py",
+    "stocks": "stock_poller.py",
+    "wordofday": "word_poller.py",
 }
+
+
+def build_poller_command(poller_name, preferences):
+    """Translate frontend preferences into the selected poller's CLI arguments."""
+    poller_file = POLLER_FILES.get(poller_name)
+    if poller_file is None:
+        return None
+
+    command = [sys.executable, str(POLLER_DIRECTORY / poller_file)]
+
+    if poller_name == "news":
+        for keyword in _values(preferences.get("keywords")):
+            command.extend(["--keyword", str(keyword)])
+        for source in _values(preferences.get("sources")):
+            command.extend(["--source", str(source)])
+    elif poller_name == "weather":
+        locations = _values(preferences.get("locations"))
+        city = preferences.get("location") or preferences.get("city")
+        if not city and locations:
+            city = locations[0]
+        if city:
+            command.extend(["--city", str(city)])
+    elif poller_name == "sports":
+        for league in _values(preferences.get("leagues")):
+            command.extend(["--frontend-league", str(league)])
+        command.extend([
+            "--frontend-date",
+            str(preferences.get("date") or date.today().isoformat()),
+        ])
+    elif poller_name == "stocks":
+        for symbol in _values(preferences.get("symbols")):
+            command.extend(["--symbol", str(symbol)])
+
+    return command
+
+
+def _values(value):
+    if value is None:
+        return []
+    return value if isinstance(value, list) else [value]
+
 
 #code for run_poller adapted from GitHub Copilot
 def run_poller(poller_name, preferences):
@@ -36,11 +80,17 @@ def run_poller(poller_name, preferences):
     if not poller_path.is_file():
         return None, f"Poller not found: {poller_file}", 404
 
-    command = [sys.executable, str(poller_path)]
-    for keyword in preferences.get("keywords", []):
-        command.extend(["--keyword", str(keyword)])
-    for source in preferences.get("sources", []):
-        command.extend(["--source", str(source)])
+    if poller_name == "sports" and not _values(preferences.get("leagues")):
+        return {"games": []}, None, 200
+
+    if poller_name == "weather" and not (
+        preferences.get("location")
+        or preferences.get("city")
+        or _values(preferences.get("locations"))
+    ):
+        return None, "Weather poller requires a location", 400
+
+    command = build_poller_command(poller_name, preferences)
 
     result = subprocess.run(
         command,
@@ -72,7 +122,6 @@ def poll():
     if poller_name not in POLLER_FILES:
         return jsonify({"error": "Unknown poller"}), 400
 
-    data, error, status = run_poller(poller_name, data)
     data, error, status = run_poller_cached(poller_name, data)
     if error:
         return jsonify({"error": error}), status
