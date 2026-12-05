@@ -109,3 +109,19 @@
 .note-meta { display: flex; justify-content: space-between; align-items: center; color: var(--color-text-muted); font-size: var(--text-sm); margin-top: 4px; }
 .show-earlier { color: var(--color-text-muted); font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; margin-top: 8px; }
 .show-earlier:hover { color: var(--color-text); }
+
+/* Movie trivia */
+.movie-trivia { display: flex; flex-direction: column; gap: 16px; }
+.movie-trivia-clue { font-size: 19px; line-height: 1.45; }
+.movie-trivia form { display: flex; flex-direction: column; gap: 8px; }
+.movie-trivia form label { font-size: 14px; color: var(--color-text-muted); }
+.movie-trivia form input {
+  width: 100%; background: var(--color-surface-raised); border: 1px solid transparent;
+  border-radius: 10px; padding: 10px 12px; outline: none; font: inherit; color: var(--color-text);
+}
+.movie-trivia form input:focus { border-color: var(--color-text-muted); }
+.movie-trivia form input:disabled { opacity: 0.7; }
+.movie-trivia form .button { align-self: flex-end; }
+.movie-trivia-result { font-weight: 600; }
+.movie-trivia-result.correct { color: var(--color-positive); }
+.movie-trivia-result.incorrect { color: var(--color-negative); }

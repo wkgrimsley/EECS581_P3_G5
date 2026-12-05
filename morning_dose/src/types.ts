@@ -9,7 +9,7 @@ Author: Jamareon Davis
 Creation Date: 2026-11-06
 */
 
-export type TopicId = 'notes' | 'weather' | 'news' | 'stocks' | 'sports' | 'calendar' | 'wordofday'
+export type TopicId = 'notes' | 'weather' | 'news' | 'stocks' | 'sports' | 'calendar' | 'wordofday' | 'movietrivia'
 
 export interface HourlyForecast {
   time: string // ISO timestamp
@@ -90,6 +90,12 @@ export type WordOfDay = {
   partOfSpeech?: string
   pronunciation?: string
   definitions?: string[]
+}
+
+export interface MovieTriviaQuestion {
+  clue: string
+  movie: string
+  date: string
 }
 
 export interface Preferences {

@@ -23,6 +23,7 @@ export const LIVE_DATA: Record<TopicId, boolean> = {
   calendar: false,
   notes: false, // saved in the browser for now, see src/api/notes.ts
   wordofday: true, //backend/pollers/word_puller.py
+  movietrivia: false, // uses local daily prompts; no backend poller needed
 }
 
 // put VITE_USE_MOCKS=true in morning_dose/.env.local to use placeholder data
