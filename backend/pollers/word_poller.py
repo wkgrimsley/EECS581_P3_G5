@@ -67,7 +67,8 @@ def pull_word_of_the_day():
         logging.error("Couldn't find the word of the day. Has the page layout changed?")
         return json.dumps({})
 
-    path, slug, date = match.groups()
+    path = match.group(0)  # the whole matched link, e.g. /word-of-the-day/ruthless-2026-11-20
+    slug, date = match.groups()
     word_data = {
         "word": slug.replace("-", " "),  # "ad-hoc" -> "ad hoc"
         "date": date,
