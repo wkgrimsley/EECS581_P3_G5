@@ -12,6 +12,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from datetime import date
 
 from flask import Flask, jsonify, request
 #Create a Flask app to handle API requests and run pollers
@@ -21,6 +22,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 POLLER_DIRECTORY = Path(__file__).resolve().parent / "pollers"  # pollers live in backend/pollers
 POLLER_FILES = {
     "news": "news_poller.py",
+    "wordofday": "word_poller.py"
 }
 
 #code for run_poller adapted from GitHub Copilot
@@ -71,6 +73,7 @@ def poll():
         return jsonify({"error": "Unknown poller"}), 400
 
     data, error, status = run_poller(poller_name, data)
+    data, error, status = run_poller_cached(poller_name, data)
     if error:
         return jsonify({"error": error}), status
 
@@ -84,6 +87,28 @@ def news():
         return jsonify({"error": error}), status
 
     return jsonify(data)
+
+DAILY_POLLERS = {"wordofday"}
+daily_cache = {}  # poller name -> {"day": "YYYY-MM-DD", "data": {...}}
+
+def run_poller_cached(poller_name, preferences):
+    """Run a poller, reusing today's result for pollers in DAILY_POLLERS."""
+    if poller_name not in DAILY_POLLERS:
+        return run_poller(poller_name, preferences)
+
+    today = date.today().isoformat()
+    cached = daily_cache.get(poller_name)
+    if cached and cached["day"] == today:
+        return cached["data"], None, 200
+
+    data, error, status = run_poller(poller_name, preferences)
+    if error:
+        if cached:  # the pull failed, so keep showing the last good result
+            return cached["data"], None, 200
+        return None, error, status
+
+    daily_cache[poller_name] = {"day": today, "data": data}
+    return data, None, 200
 
 #backend runs on local host and port 5000, debug mode is enabled for development purposes
 if __name__ == "__main__":
