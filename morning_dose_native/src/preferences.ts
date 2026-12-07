@@ -18,11 +18,11 @@ import { ENABLED_MODULES_KEY, parseEnabledModules } from './modules'
 import type { Preferences, TopicId } from './types'
 
 export const PREFERENCES_KEY = 'morningDose.preferences'
-export const TOPIC_IDS: TopicId[] = ['notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday']
+export const TOPIC_IDS: TopicId[] = ['notes', 'weather', 'activity', 'calendar', 'news', 'stocks', 'sports', 'wordofday']
 
 export const defaultPreferences: Preferences = {
-  topicOrder: ['notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday'],
-  enabled: { notes: true, weather: true, calendar: true, news: true, stocks: true, sports: true, wordofday: true },
+  topicOrder: ['notes', 'weather', 'activity', 'calendar', 'news', 'stocks', 'sports', 'wordofday'],
+  enabled: { notes: true, weather: true, activity: true, calendar: true, news: true, stocks: true, sports: true, wordofday: true },
   location: 'Lawrence, KS',
   stocks: ['AAPL', 'MSFT', 'NVDA'],
   newsKeywords: ['technology'],

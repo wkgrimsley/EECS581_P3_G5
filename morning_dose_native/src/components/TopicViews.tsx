@@ -4,6 +4,7 @@ Each view gets its topic's data, already converted by src/api/<topic>.ts.
 */
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { clockTime, timeAgo } from '../format'
+import { DailyActivityView } from './DailyActivityView'
 import { todayKey } from '../notes'
 import type { TopicData } from '../topics'
 import type { TopicId } from '../types'
@@ -149,8 +150,10 @@ function WordOfDay({ data }: { data: TopicData['wordofday'] }) {
   )
 }
 
-const VIEWS: { [K in TopicId]: (props: { data: TopicData[K] }) => React.ReactElement } = {
+// reload loads the card's data again (the Daily Activity card uses it after a permission is granted)
+const VIEWS: { [K in TopicId]: (props: { data: TopicData[K]; reload: () => void }) => React.ReactElement } = {
   weather: Weather,
+  activity: DailyActivityView,
   news: News,
   stocks: Stocks,
   sports: Sports,
@@ -159,9 +162,9 @@ const VIEWS: { [K in TopicId]: (props: { data: TopicData[K] }) => React.ReactEle
   wordofday: WordOfDay,
 }
 
-export function TopicView({ id, data }: { id: TopicId; data: unknown }) {
-  const View = VIEWS[id] as (props: { data: unknown }) => React.ReactElement
-  return <View data={data} />
+export function TopicView({ id, data, reload }: { id: TopicId; data: unknown; reload: () => void }) {
+  const View = VIEWS[id] as (props: { data: unknown; reload: () => void }) => React.ReactElement
+  return <View data={data} reload={reload} />
 }
 
 const s = StyleSheet.create({

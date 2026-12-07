@@ -14,6 +14,8 @@ npm start        # then press a for Android emulator, i for iOS simulator,
                  # or scan the QR code with the Expo Go app on your phone
 ```
 
+For step-by-step Android emulator instructions, see [ANDROID_EMULATOR.md](ANDROID_EMULATOR.md).
+
 The app talks to Flask at `http://10.0.2.2:5000` on the Android emulator and at
 `http://localhost:5000` on the iOS simulator. **On a real phone** create `morning_dose_native/.env.local`:
 
