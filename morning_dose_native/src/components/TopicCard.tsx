@@ -28,7 +28,7 @@ export function TopicCard({ id, prefs, width }: { id: TopicId; prefs: Preference
               </Pressable>
             </View>
           )}
-          {state.status === 'ready' && <TopicView id={id} data={state.data} />}
+          {state.status === 'ready' && <TopicView id={id} data={state.data} reload={reload} />}
         </ScrollView>
       </View>
     </View>

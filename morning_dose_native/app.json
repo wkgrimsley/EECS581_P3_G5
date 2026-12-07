@@ -19,6 +19,16 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.anonymous.morning_dose_native"
     },
-    "backgroundColor": "#000000"
+    "backgroundColor": "#000000",
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
+      ]
+    ]
   }
 }

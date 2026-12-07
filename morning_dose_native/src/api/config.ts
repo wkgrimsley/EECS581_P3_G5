@@ -21,6 +21,7 @@ export const LIVE_DATA: Record<TopicId, boolean> = {
   sports: false,
   calendar: false,
   notes: false, // saved on the device for now, see src/notes.ts
+  activity: false, // read from the phone itself, see src/activity.ts
   wordofday: false,
 }
 

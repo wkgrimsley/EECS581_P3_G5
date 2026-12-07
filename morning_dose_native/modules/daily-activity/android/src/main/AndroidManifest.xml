@@ -1,0 +1,39 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <!-- Screen time. The user grants this in Settings > Usage access, not with a popup. -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
+  <!-- Step count from Health Connect -->
+  <uses-permission android:name="android.permission.health.READ_STEPS"/>
+
+  <queries>
+    <!-- lets us check if Health Connect is installed (Android 13 and lower) -->
+    <package android:name="com.google.android.apps.healthdata"/>
+    <!-- lets us find the home screen app so it isn't counted as screen time -->
+    <intent>
+      <action android:name="android.intent.action.MAIN"/>
+      <category android:name="android.intent.category.HOME"/>
+    </intent>
+  </queries>
+
+  <application>
+    <!-- Health Connect only shows its permission popup if the app can explain why it wants the data.
+         Android 13 and lower open this activity... -->
+    <activity
+      android:name="expo.modules.dailyactivity.PermissionsRationaleActivity"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE"/>
+      </intent-filter>
+    </activity>
+    <!-- ...and Android 14+ opens this alias. -->
+    <activity-alias
+      android:name="expo.modules.dailyactivity.ViewPermissionUsageActivity"
+      android:exported="true"
+      android:targetActivity="expo.modules.dailyactivity.PermissionsRationaleActivity"
+      android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW_PERMISSION_USAGE"/>
+        <category android:name="android.intent.category.HEALTH_PERMISSIONS"/>
+      </intent-filter>
+    </activity-alias>
+  </application>
+</manifest>

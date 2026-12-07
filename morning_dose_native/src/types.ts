@@ -9,7 +9,7 @@ Author: Jamareon Davis
 Creation Date: 2026-11-06
 */
 
-export type TopicId = 'notes' | 'weather' | 'news' | 'stocks' | 'sports' | 'calendar' | 'wordofday'
+export type TopicId = 'notes' | 'weather' | 'activity' | 'news' | 'stocks' | 'sports' | 'calendar' | 'wordofday'
 
 export interface HourlyForecast {
   time: string // ISO timestamp
@@ -87,6 +87,26 @@ export type WordOfDay = {
   word: string
   date: string // YYYY-MM-DD
   url: string
+}
+
+// a number read from the phone, or why we couldn't read it
+export type Reading<T> =
+  | { status: 'ok'; value: T }
+  | { status: 'no_permission' } // the user hasn't allowed access yet
+  | { status: 'needs_install' } // Health Connect has to be installed or updated
+  | { status: 'unsupported' } // iOS, Expo Go, or a phone without Health Connect
+  | { status: 'error'; message: string }
+
+export interface DailyGoals {
+  screenTimeMin: number // stay under this many minutes a day
+  steps: number // walk at least this many steps a day
+}
+
+// yesterday's numbers for the Daily Activity card (src/activity.ts)
+export interface DailyActivityData {
+  screenTimeMs: Reading<number>
+  steps: Reading<number>
+  goals: DailyGoals
 }
 
 export interface Preferences {
