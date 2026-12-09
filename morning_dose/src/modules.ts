@@ -17,4 +17,5 @@ export const MODULES: ModuleInfo[] = [
   { id: "calendar", name: "Calendar", description: "What's on your schedule", icon: "📅" },
   { id: "wordofday", name: "Word of the Day", description: "A new word from Merriam-Webster", icon: "📖" },
   { id: "movietrivia", name: "Movie Trivia", description: "Guess the movie from a daily clue", icon: "🎬" },
+  { id: "fortune", name: "Daily Fortune", description: "Crack an egg for a little morning wisdom", icon: "🥚" },
 ];

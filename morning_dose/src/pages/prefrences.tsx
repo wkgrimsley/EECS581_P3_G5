@@ -92,7 +92,7 @@ export default function Prefrences({
     const order = [...prefs.topicOrder]
     const i = order.indexOf(id)
     const j = i + dir
-    if (j < 0 || j >= order.length) return
+    if (j < 0 || j >= order.length || id === 'fortune' || order[j] === 'fortune') return
     ;[order[i], order[j]] = [order[j], order[i]]
     set({ topicOrder: order })
   }
@@ -105,7 +105,7 @@ export default function Prefrences({
 
   return (
     <div className="prefs">
-      <Section title="Topics" hint="Choose which cards you see and the order they come in.">
+      <Section title="Topics" hint="Choose your cards and their order. Daily Fortune always opens first when enabled.">
         <ol className="topic-list">
           {prefs.topicOrder.map((id, i) => (
             <li key={id} className={prefs.enabled[id] ? 'topic-row' : 'topic-row off'}>
@@ -115,10 +115,10 @@ export default function Prefrences({
                 <span className="topic-desc">{TOPICS[id].description}</span>
               </span>
               <span className="topic-move">
-                <button className="icon-btn" aria-label={`Move ${TOPICS[id].label} up`} disabled={i === 0} onClick={() => move(id, -1)}>
+                <button className="icon-btn" aria-label={`Move ${TOPICS[id].label} up`} disabled={i === 0 || id === 'fortune' || prefs.topicOrder[i - 1] === 'fortune'} onClick={() => move(id, -1)}>
                   <Arrow up />
                 </button>
-                <button className="icon-btn" aria-label={`Move ${TOPICS[id].label} down`} disabled={i === prefs.topicOrder.length - 1} onClick={() => move(id, 1)}>
+                <button className="icon-btn" aria-label={`Move ${TOPICS[id].label} down`} disabled={i === prefs.topicOrder.length - 1 || id === 'fortune' || prefs.topicOrder[i + 1] === 'fortune'} onClick={() => move(id, 1)}>
                   <Arrow />
                 </button>
               </span>

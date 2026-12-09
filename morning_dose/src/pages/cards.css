@@ -125,3 +125,22 @@
 .movie-trivia-result { font-weight: 600; }
 .movie-trivia-result.correct { color: var(--color-positive); }
 .movie-trivia-result.incorrect { color: var(--color-negative); }
+
+/* Daily Fortune */
+.fortune { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; padding: 36px 12px; }
+.fortune-message { font-size: 24px; font-weight: 600; line-height: 1.4; max-width: 30ch; overflow-wrap: anywhere; }
+
+/* Animated egg: an intact shell covers two matching halves until revealed. */
+.fortune-egg { width: min(220px, 100%); height: auto; overflow: visible; }
+.fortune-egg .fortune-shell-left,
+.fortune-egg .fortune-shell-right { transform-box: fill-box; transform-origin: center; transition: transform 420ms ease-out; }
+.fortune-yolk { opacity: 0; transition: opacity 280ms ease-out 100ms; }
+.fortune-egg.cracked .fortune-shell-whole { opacity: 0; }
+.fortune-egg.cracked .fortune-shell-left { transform: translate(-31px, 9px) rotate(-22deg); }
+.fortune-egg.cracked .fortune-shell-right { transform: translate(31px, 9px) rotate(22deg); }
+.fortune-egg.cracked .fortune-yolk { opacity: 1; }
+.fortune-reveal { animation: fortune-reveal 400ms ease-out both; }
+@keyframes fortune-reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .fortune-egg *, .fortune-reveal { transition: none !important; animation: none !important; }
+}

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Preferences, TopicId } from '../types'
+import { fortuneFirst } from '../utils/fortuneFirst'
 
-const TOPIC_IDS: TopicId[] = ['notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday', 'movietrivia']
+const TOPIC_IDS: TopicId[] = ['fortune', 'notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday', 'movietrivia']
 
 export const defaultPreferences: Preferences = {
-  topicOrder: ['notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday', 'movietrivia'],
-  enabled: { notes: true, weather: true, calendar: true, news: true, stocks: true, sports: true, wordofday: true, movietrivia: true },
+  topicOrder: ['fortune', 'notes', 'weather', 'calendar', 'news', 'stocks', 'sports', 'wordofday', 'movietrivia'],
+  enabled: { notes: true, weather: true, calendar: true, news: true, stocks: true, sports: true, wordofday: true, movietrivia: true, fortune: true },
   location: 'Lawrence, KS',
   stocks: ['AAPL', 'MSFT', 'NVDA'],
   newsKeywords: ['technology'],
@@ -33,7 +34,10 @@ function normalizePreferences(value: unknown): Preferences {
 
   const savedOrder = stringArray(saved.topicOrder, defaultPreferences.topicOrder)
     .filter((id): id is TopicId => TOPIC_IDS.includes(id as TopicId))
-  const topicOrder = [...new Set(savedOrder), ...TOPIC_IDS.filter((id) => !savedOrder.includes(id))]
+  const topicOrder = fortuneFirst([
+    ...new Set(savedOrder),
+    ...TOPIC_IDS.filter((id) => !savedOrder.includes(id)),
+  ])
 
   return {
     topicOrder,

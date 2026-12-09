@@ -22,6 +22,7 @@ import { usePreferences } from './hooks/usePreferences'
 import AuthPage from './pages/AuthPage'
 import Prefrences from './pages/prefrences.tsx'
 import type { Preferences } from './types'
+import { fortuneFirst } from './utils/fortuneFirst'
 
 export default function App() {
   const { user, loading, error: authError, signOut } = useAuth()
@@ -45,7 +46,7 @@ function SignedInApp({ userId, signOut }: { userId: string; signOut: () => Promi
   const [deckKey, setDeckKey] = useState(0) // bump to restart the deck from the first card
 
   const view = draft ? 'prefs' : 'home'
-  const visibleTopics = prefs.topicOrder.filter((id) => prefs.enabled[id])
+  const visibleTopics = fortuneFirst(prefs.topicOrder).filter((id) => prefs.enabled[id])
   const dirty = draft !== null && JSON.stringify(draft) !== JSON.stringify(prefs)
 
   const openPreferences = () => {

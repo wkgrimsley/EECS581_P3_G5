@@ -25,6 +25,7 @@ import { MODULE_PAGES } from '../modulePages'
 import { MODULES } from '../modules'
 import type { Preferences, TopicId } from '../types'
 import { fetchWordOfDay } from '../api/wordOfDay'
+import { loadFortune } from '../api/fortune'
 
 export interface TopicDefinition<T> {
   id: TopicId
@@ -54,4 +55,5 @@ export const TOPICS: Record<TopicId, TopicDefinition<unknown>> = {
   sports: defineTopic({ id: 'sports', load: fetchSports, deps: (p) => [p.leagues.join()], View: MODULE_PAGES.sports }),
   wordofday: defineTopic({ id: 'wordofday', load: fetchWordOfDay, deps: () => [], View: MODULE_PAGES.wordofday }),
   movietrivia: defineTopic({ id: 'movietrivia', load: fetchMovieTrivia, deps: () => [], View: MODULE_PAGES.movietrivia }),
+  fortune: defineTopic({ id: 'fortune', load: loadFortune, deps: () => [], View: MODULE_PAGES.fortune }),
 }
