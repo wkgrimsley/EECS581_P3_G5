@@ -107,3 +107,4 @@ Create a fun addition to the app
 | Story 6 | 3 | Felix | Not Started |
 | **Total** | **18** | — | — |
 
+Added Daily Fortune, Steps and Screentime tracking, Updated weather poller, Fixed sports poller, Added daily movie trivia
