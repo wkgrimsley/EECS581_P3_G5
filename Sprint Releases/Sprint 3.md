@@ -99,11 +99,12 @@ Create a fun addition to the app
 
 | Story | Story Points | Assigned To | Status |
 |---|---:|---|---|
-| Story 1 | 3 | John Vitha | Not Started |
-| Story 2 | 3 | Aziz | Not Started |
-| Story 3 | 3 |Bill | Not Started |
-| Story 4 | 3 | Jamareon | Not Started |
-| Story 5 | 3 | Riley | Not Started |
-| Story 6 | 3 | Felix | Not Started |
+| Story 1 | 3 | John Vitha | Complete |
+| Story 2 | 3 | Aziz | Complete |
+| Story 3 | 3 |Bill | Complete |
+| Story 4 | 3 | Jamareon | Complete |
+| Story 5 | 3 | Riley | Complete |
+| Story 6 | 3 | Felix | Complete |
 | **Total** | **18** | — | — |
 
+Added Daily Fortune, Steps and Screentime tracking, Updated weather poller, Fixed sports poller, Added daily movie trivia
