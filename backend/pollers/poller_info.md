@@ -105,3 +105,19 @@ python -m pipenv run python .\pollers\news_poller.py --keyword technology
 ```
 
 Never commit real API keys or expose them in documentation or saved output.
+
+## Sports poller
+
+The sports poller requests the public ESPN scoreboard endpoints for the date
+provided. ESPN does not require an API key for these endpoints:
+
+- NFL: `https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard`
+- NBA: `https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard`
+
+The endpoint is not officially documented by ESPN, so its availability or
+response format may change. By default, the poller shows games from
+December 6, 2026. Pass `--frontend-date` to request a different date:
+
+```powershell
+python .\backend\pollers\sports_poller.py --frontend-league NFL
+```

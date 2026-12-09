@@ -28,12 +28,12 @@ Set provider API keys in the environment where Flask is started:
 ```text
 NEWS_API_KEY
 WEATHER_API_KEY
-SPORTS_API_KEY
 STOCK_API_KEY
 ```
 
-Word of the Day does not require an API key. Keep provider keys on the backend;
-do not put them in the frontend's `VITE_` environment variables.
+The sports poller uses ESPN's public scoreboard endpoint and does not require
+an API key. Word of the Day also does not require a key. Keep provider keys on
+the backend; do not put them in the frontend's `VITE_` environment variables.
 
 ## Start the backend
 

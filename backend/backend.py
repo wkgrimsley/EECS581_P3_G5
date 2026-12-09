@@ -52,10 +52,9 @@ def build_poller_command(poller_name, preferences):
     elif poller_name == "sports":
         for league in _values(preferences.get("leagues")):
             command.extend(["--frontend-league", str(league)])
-        command.extend([
-            "--frontend-date",
-            str(preferences.get("date") or date.today().isoformat()),
-        ])
+        game_date = preferences.get("date")
+        if game_date:
+            command.extend(["--frontend-date", str(game_date)])
     elif poller_name == "stocks":
         for symbol in _values(preferences.get("symbols")):
             command.extend(["--symbol", str(symbol)])

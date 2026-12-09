@@ -102,9 +102,10 @@ Each `src/api/<topic>.ts` file has a **TO GO LIVE** checklist at the top. In sho
 Sports `status` is `"scheduled"`, `"live"`, or `"final"`. Times are ISO strings (e.g. `2026-11-07T18:00:00Z`).
 
 Provider API keys are read by the backend pollers from `NEWS_API_KEY`,
-`WEATHER_API_KEY`, `SPORTS_API_KEY`, and `STOCK_API_KEY`. Set them in the
+`WEATHER_API_KEY`, and `STOCK_API_KEY`. The sports poller uses ESPN's public
+scoreboard endpoint and does not require a key. Set other provider keys in the
 environment used to start Flask, not in frontend `.env.local`. Word of the Day
-does not require a key. The topics' `LIVE_DATA` switches are enabled in
+also does not require a key. The topics' `LIVE_DATA` switches are enabled in
 `src/api/config.ts`; use `VITE_USE_MOCKS=true` to force placeholder data.
 
 ## Adding a new topic
