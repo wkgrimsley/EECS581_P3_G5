@@ -20,11 +20,11 @@ import { fetchNews } from '../api/news'
 import { fetchSports } from '../api/sports'
 import { fetchStocks } from '../api/stocks'
 import { fetchWeather } from '../api/weather'
+import { fetchMovieTrivia } from '../api/movieTrivia'
 import { MODULE_PAGES } from '../modulePages'
 import { MODULES } from '../modules'
 import type { Preferences, TopicId } from '../types'
 import { fetchWordOfDay } from '../api/wordOfDay'
-import { fetchMovieTrivia } from '../api/movieTrivia'
 
 export interface TopicDefinition<T> {
   id: TopicId
