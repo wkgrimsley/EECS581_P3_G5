@@ -23,6 +23,7 @@ Create a fun addition to the app
 **Completion Criteria:**
 - Nothing prior is broken and something new is added
 
+Fixed the sports poller by switch to ESPN public API to get the games.
 ---
 
 ## Story 2 
@@ -37,6 +38,7 @@ Create a fun addition to the app
 **Completion Criteria:**
 - Nothing prior is broken and something new is added
 
+Added a daily fortune page
 ---
 
 ## Story 3: 
@@ -51,6 +53,7 @@ Create a fun addition to the app
 **Completion Criteria:**
 - Nothing prior is broken and something new is added
 
+Added a daily movie trivia page
 ---
 
 ## Story 4: 
@@ -65,6 +68,7 @@ Create a fun addition to the app
 **Completion Criteria:**
 - Nothing prior is broken and something new is added
 
+Fixed UI issues such as weather page being cluttered
 ---
 
 ## Story 5: 
@@ -79,6 +83,7 @@ Create a fun addition to the app
 **Completion Criteria:**
 - Nothing prior is broken and something new is added
 
+Finished creating and fixed word of the day page
 ---
 
 ## Story 6: 
@@ -86,13 +91,14 @@ Create a fun addition to the app
 **Description:**  
 Create a fun addition to the app
 
-**Story Points:** 3
+**Story Points:** 8
 
 **Assigned To:** Felix Balandran
 
 **Completion Criteria:**
 - Nothing prior is broken and something new is added
 
+Finished Native App implementation and created steps and screen time tracking
 ---
 
 ## Sprint Summary
@@ -104,7 +110,10 @@ Create a fun addition to the app
 | Story 3 | 3 |Bill | Not Started |
 | Story 4 | 3 | Jamareon | Not Started |
 | Story 5 | 3 | Riley | Not Started |
-| Story 6 | 3 | Felix | Not Started |
-| **Total** | **18** | — | — |
+| Story 6 | 8 | Felix | Not Started |
+| **Total** | **23** | — | — |
+
+Total story points: 23 - all completed!
 
 Added Daily Fortune, Steps and Screentime tracking, Updated weather poller, Fixed sports poller, Added daily movie trivia
+Most importantly created set up for native Android application - this will be improved upon in the future and is currently in a POC state.
