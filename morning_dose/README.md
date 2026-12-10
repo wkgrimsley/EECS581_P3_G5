@@ -29,6 +29,8 @@ The app requires Supabase configuration for authentication, including when
 using mock topic data. Notes and reminders remain in browser storage;
 preferences are saved to Supabase for the signed-in user.
 
+This is already done for this instance of the project. If wanting your own local instance and own database, do the above.
+
 ## Run locally
 
 Start the backend in one terminal from the repository root:
